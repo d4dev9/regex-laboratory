@@ -22,7 +22,6 @@ Disponible en español e inglés.
   <img alt="Regexlab_Generated_Gif" src="https://github.com/user-attachments/assets/3064adbd-305d-4f4e-9528-fcdb87d87273" />
 </p>
 
-
 ---
 
 ## Índice

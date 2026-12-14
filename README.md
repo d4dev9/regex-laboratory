@@ -18,6 +18,8 @@ Disponible en español e inglés.
 
 </div>
 
+<img width="640" height="360" alt="Regexlab_Generated_Gif" src="https://github.com/user-attachments/assets/3064adbd-305d-4f4e-9528-fcdb87d87273" />
+
 ---
 
 ## Índice

@@ -71,12 +71,14 @@ export function CopyButton({
 
   message?: string;
 }) {
+  const { t } = useI18n();
   const copy = useCopy();
 
   return (
     <button
       type="button"
       className={`btn btn-sm ${className}`.trim()}
+      aria-label={label ? undefined : t("copy")}
       onClick={() => void copy(value, message)}
     >
       {label ?? <CopyGlyph />}

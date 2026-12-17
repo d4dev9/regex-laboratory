@@ -173,6 +173,7 @@ export function LabClient() {
                 type="button"
                 className="btn"
                 id="copy"
+                aria-label={t("copy")}
                 onClick={() => void copy(slashForm(pattern, flags), t("tool.copied"))}
               >
                 <CopyGlyph />

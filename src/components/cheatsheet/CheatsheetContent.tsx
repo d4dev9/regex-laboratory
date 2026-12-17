@@ -223,6 +223,7 @@ function CheatRow({ row }: { row: Row }) {
         <button
           type="button"
           className="btn btn-sm"
+          aria-label={t("copy")}
           onClick={() => void copy(row.t)}
         >
           <CopyGlyph />

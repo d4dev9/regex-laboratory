@@ -254,7 +254,7 @@ describe("audit: accessibility basics", () => {
         const hasAriaLabel = /aria-label=/.test(whole);
         const hasText = />[^<{]*[a-zA-Z\u00C0-\u024F]{2}/.test(body);
         const hasSrOnly = /sr-only/.test(body);
-        const isIconOnly = /<svg/.test(body) && !hasText;
+        const isIconOnly = (/<svg/.test(body) || /<CopyGlyph/.test(body)) && !hasText;
         if (isIconOnly && !hasAriaLabel && !hasSrOnly) {
           found.push(`${file}: ${whole.slice(0, 70).replace(/\s+/g, " ")}`);
         }

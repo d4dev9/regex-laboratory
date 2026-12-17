@@ -47,7 +47,7 @@
   --border-hover: #404040;
   --fg: #ededed;
   --fg-muted: #a1a1a1;
-  --fg-faint: #6b6b6b;
+  --fg-faint: #7d7d7d;
   --invert-bg: #ededed;
   --invert-fg: #0a0a0a;
 
@@ -64,8 +64,8 @@
   --border: #ebebeb;
   --border-hover: #c9c9c9;
   --fg: #171717;
-  --fg-muted: #666666;
-  --fg-faint: #8f8f8f;
+  --fg-muted: #595959;
+  --fg-faint: #6e6e6e;
   --invert-bg: #171717;
   --invert-fg: #ffffff;
 

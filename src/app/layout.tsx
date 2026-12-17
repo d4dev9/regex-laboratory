@@ -69,8 +69,8 @@ export const metadata: Metadata = {
     icon: "/favicon.png",
     apple: "/apple-touch-icon.png",
   },
-  verification:{
-    google: 'Kci8jKdhEqpmW976SZobsWBV0hR9tgWdc-ORNQg7JwU',
+  verification: {
+    google: "ErCVLM9-DPnrbOEX3IorI3RUkYyoqk5XIpS6NhsTQg4",
   },
   manifest: "/site.webmanifest",
 };

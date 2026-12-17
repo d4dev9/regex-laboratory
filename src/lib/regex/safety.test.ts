@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeReDoS, compileUserRegex, scanMatches } from "@/lib/regex/safety";
+import { analyzeReDoS, compileUserRegex } from "@/lib/regex/safety";
 import {
+  MATCH_DEBOUNCE_MS,
+  MATCH_STARTUP_TIMEOUT_MS,
+  MATCH_TIMEOUT_MS,
   MAX_INPUT_LENGTH,
   MAX_MATCHES,
   MAX_REGEX_LENGTH,
@@ -146,85 +149,14 @@ describe("compileUserRegex", () => {
   });
 });
 
-describe("scanMatches", () => {
-  it("collects every match with the global flag", () => {
-    const { matches, truncated } = scanMatches(/a/g, "aaa");
-    expect(matches).toHaveLength(3);
-    expect(truncated).toBe(false);
-  });
-
-  it("adds the global flag when the caller omitted it", () => {
-
-    const { matches } = scanMatches(/a/, "aaaa");
-    expect(matches).toHaveLength(4);
-  });
-
-  it("does not mutate the caller's regex flags", () => {
-    const re = /a/;
-    scanMatches(re, "aaa");
-    expect(re.flags).toBe("");
-    expect(re.global).toBe(false);
-  });
-
-  it("terminates on a zero-length match pattern", () => {
-
-    const { matches, truncated } = scanMatches(/(?:)/g, "abcdef", {
-      maxMatches: 5,
-    });
-    expect(matches.length).toBeLessThanOrEqual(5);
-    expect(truncated).toBe(true);
-  });
-
-  it("respects maxMatches", () => {
-    const { matches, truncated } = scanMatches(/a/g, "a".repeat(50), {
-      maxMatches: 10,
-    });
-    expect(matches).toHaveLength(10);
-    expect(truncated).toBe(true);
-  });
-
-  it("never returns more than the global cap", () => {
-    const { matches } = scanMatches(/a/g, "a".repeat(MAX_MATCHES + 500));
-    expect(matches.length).toBeLessThanOrEqual(MAX_MATCHES);
-  });
-
-  it("stops on the zero-length pattern before exhausting the iteration cap", () => {
-
-    const { matches, truncated } = scanMatches(/(?:a|)/g, "a".repeat(200), {
-      deadlineMs: 60_000,
-    });
-    expect(matches.length).toBeGreaterThan(0);
-    expect(matches.length).toBeLessThanOrEqual(MAX_SCAN_ITERATIONS);
-    expect(truncated).toBe(false);
-  });
-
-  it("captures named groups", () => {
-    const { matches } = scanMatches(/(?<y>\d{4})-(?<m>\d{2})/g, "2024-01 1999-12");
-    expect(matches[0].groups).toEqual({ y: "2024", m: "01" });
-    expect(matches[1].groups).toEqual({ y: "1999", m: "12" });
-  });
-
-  it("reports correct offsets", () => {
-    const { matches } = scanMatches(/b/g, "abcabc");
-    expect(matches).toHaveLength(2);
-    expect(matches[0]).toMatchObject({ start: 1, end: 2, fullMatch: "b" });
-    expect(matches[1]).toMatchObject({ start: 4, end: 5, fullMatch: "b" });
-  });
-
-  it("caps a large match count instead of returning everything", () => {
-
-    const input = "a".repeat(MAX_INPUT_LENGTH);
-    const { matches, truncated } = scanMatches(/a/g, input);
-    expect(matches).toHaveLength(MAX_MATCHES);
-    expect(truncated).toBe(true);
-  });
-});
-
 describe("limits", () => {
   it("are documented and positive", () => {
     expect(MAX_REGEX_LENGTH).toBeGreaterThan(0);
     expect(MAX_INPUT_LENGTH).toBeGreaterThan(0);
     expect(MAX_MATCHES).toBeGreaterThan(0);
     expect(MAX_SCAN_ITERATIONS).toBeGreaterThan(MAX_MATCHES);
+    expect(MATCH_TIMEOUT_MS).toBeGreaterThan(0);
+    expect(MATCH_DEBOUNCE_MS).toBeGreaterThan(0);
+    expect(MATCH_STARTUP_TIMEOUT_MS).toBeGreaterThan(MATCH_TIMEOUT_MS);
   });
 });

@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useCopy } from "@/lib/i18n/shared";
 import { slashForm } from "@/lib/matcher";
 import {
@@ -30,7 +31,7 @@ export function SaveDialog({
   current: StoredPattern | null;
   onSaved: (saved: StoredPattern) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [name, setName] = useState(current?.name ?? "");
   const [tags, setTags] = useState(current?.tags.join(", ") ?? "");
   const [visibility, setVisibility] = useState<Visibility>(
@@ -94,12 +95,12 @@ export function SaveDialog({
 
   const publicLink =
     saved && typeof window !== "undefined"
-      ? `${window.location.origin}/p/${saved.id}`
+      ? `${window.location.origin}${localePath(lang, `/p/${saved.id}`)}`
       : "";
 
   const shortLink =
     saved && typeof window !== "undefined"
-      ? `${window.location.origin}/lab#s=${saved.id}`
+      ? `${window.location.origin}${localePath(lang, `/lab#s=${saved.id}`)}`
       : "";
 
   return (

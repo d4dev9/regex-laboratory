@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { CopyButton } from "@/lib/i18n/shared";
 import {
   CATEGORIES,
@@ -21,7 +22,11 @@ export function LibraryList({ items }: { items: LibraryPattern[] }) {
         return (
           <li key={p.id} className="lib-row">
             <div className="lib-name">
-              <h3>{p.name[lang]}</h3>
+              <h3>
+                <Link href={localePath(lang, `/regex/${p.id}`)}>
+                  {p.name[lang]}
+                </Link>
+              </h3>
               <span className="badge">{CATEGORIES[p.cat][lang]}</span>
             </div>
 
@@ -30,7 +35,10 @@ export function LibraryList({ items }: { items: LibraryPattern[] }) {
             <div className="row-actions">
               <CopyButton value={value} />
               <Link
-                href={`/lab#p=${encodeURIComponent(p.regex)}&f=${p.flags}`}
+                href={localePath(
+                  lang,
+                  `/lab#p=${encodeURIComponent(p.regex)}&f=${p.flags}`
+                )}
                 className="btn btn-sm"
               >
                 {t("try")}

@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import { Providers } from "@/providers/Providers";
+import { isLocale, LANG_HEADER } from "@/lib/i18n/routing";
 import { langFromCookieValue } from "@/lib/i18n/storage";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,10 +19,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
 });
-
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://regexlab.indevs.in"
-).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -93,8 +91,12 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
 
+  const headerStore = await headers();
+  const headerLang = headerStore.get(LANG_HEADER);
   const cookieStore = await cookies();
-  const lang = langFromCookieValue(cookieStore.get("rl-lang")?.value) ?? "es";
+  const lang = isLocale(headerLang)
+    ? headerLang
+    : (langFromCookieValue(cookieStore.get("rl-lang")?.value) ?? "es");
 
   return (
     <html

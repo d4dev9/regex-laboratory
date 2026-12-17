@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 
+import { SUPPORTED_LOCALES, localePath } from "@/lib/i18n/routing";
+import { PATTERNS } from "@/lib/regex/patterns";
+import { SITE_URL } from "@/lib/seo";
+
 const STATIC_ROUTES: Array<{
   path: string;
   priority: number;
@@ -14,18 +18,45 @@ const STATIC_ROUTES: Array<{
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-
-  if (!base) return [];
-
   const now = new Date();
+  const entries: MetadataRoute.Sitemap = [];
 
-  return [
-    ...STATIC_ROUTES.map((route) => ({
-      url: `${base}${route.path}`,
-      lastModified: now,
-      changeFrequency: route.changeFrequency,
-      priority: route.priority,
-    })),
-  ];
+  for (const route of STATIC_ROUTES) {
+    const alternates = {
+      languages: {
+        es: `${SITE_URL}${localePath("es", route.path)}`,
+        en: `${SITE_URL}${localePath("en", route.path)}`,
+      },
+    };
+    for (const lang of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}${localePath(lang, route.path)}`,
+        lastModified: now,
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+        alternates,
+      });
+    }
+  }
+
+  for (const pattern of PATTERNS) {
+    const path = `/regex/${pattern.id}`;
+    const alternates = {
+      languages: {
+        es: `${SITE_URL}${localePath("es", path)}`,
+        en: `${SITE_URL}${localePath("en", path)}`,
+      },
+    };
+    for (const lang of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}${localePath(lang, path)}`,
+        lastModified: now,
+        changeFrequency: "monthly",
+        priority: 0.7,
+        alternates,
+      });
+    }
+  }
+
+  return entries;
 }

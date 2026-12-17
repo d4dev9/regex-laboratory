@@ -50,6 +50,7 @@ const entries = {
   "demo.open": { es: "Abrir en el laboratorio", en: "Open in the lab" },
   "demo.invalid": { es: "Patrón inválido", en: "Invalid pattern" },
   "demo.risky": { es: "Patrón rechazado: backtracking catastrófico", en: "Pattern rejected: catastrophic backtracking" },
+  "demo.timeout": { es: "La expresión no termina", en: "The expression does not terminate" },
   "demo.empty": { es: "Escribe un patrón", en: "Enter a pattern" },
   "demo.one": { es: "1 coincidencia", en: "1 match" },
   "demo.many": { es: " coincidencias", en: " matches" },
@@ -121,6 +122,10 @@ const entries = {
   "toast.notfound": { es: "No se encontró el patrón guardado.", en: "The saved pattern was not found." },
   "toast.dismiss": { es: "Cerrar aviso", en: "Dismiss" },
   "ed.risky": { es: "Patrón rechazado: riesgo de backtracking catastrófico. Evita cuantificadores anidados como (a+)+.", en: "Pattern rejected: risk of catastrophic backtracking. Avoid nested quantifiers such as (a+)+." },
+  "ed.timeout": {
+    es: "La expresión no ha terminado en 300 ms. Simplifícala: el retroceso está creciendo sin control.",
+    en: "The expression did not finish within 300 ms. Simplify it: backtracking is growing out of control.",
+  },
 
   "sv.title": { es: "Guardar patrón", en: "Save pattern" },
   "sv.title.edit": { es: "Actualizar patrón", en: "Update pattern" },
@@ -311,6 +316,14 @@ const entries = {
   "pub.sample": { es: "Texto de ejemplo", en: "Sample text" },
   "pub.open": { es: "Abrir en el laboratorio", en: "Open in the lab" },
   "pub.by": { es: "por", en: "by" },
+
+  "rx.back": { es: "Biblioteca de patrones", en: "Pattern library" },
+  "rx.pattern": { es: "Expresión regular", en: "Regular expression" },
+  "rx.flags": { es: "Flags recomendados", en: "Recommended flags" },
+  "rx.example": { es: "Ejemplo válido", en: "Valid example" },
+  "rx.explain": { es: "Explicación paso a paso", en: "Step-by-step explanation" },
+  "rx.related": { es: "Otros patrones", en: "More patterns" },
+  "rx.details": { es: "Ver guía", en: "Details" },
 } satisfies Record<string, Entry>;
 
 export type DictKey = keyof typeof entries;

@@ -1,69 +1,96 @@
 import { isRisky } from "@/lib/regex/core";
-import { MAX_MATCHES } from "@/lib/regex/limits";
+import {
+  executeMatches,
+  type RawMatch,
+  type WorkerRequest,
+  type WorkerResponse,
+} from "@/lib/regex/execute";
+import { MATCH_STARTUP_TIMEOUT_MS, MATCH_TIMEOUT_MS } from "@/lib/regex/limits";
 
-export interface RawMatch {
-  index: number;
-  text: string;
-
-  groups: (string | undefined)[];
-
-  named: Record<string, string | undefined> | null;
-}
+export type { RawMatch };
 
 export type MatchResult =
   | { ok: true; matches: RawMatch[]; truncated: boolean }
-  | { ok: false; reason: "risky" | "invalid"; message?: string };
+  | { ok: false; reason: "risky" | "invalid" | "timeout" | "aborted"; message?: string };
+
+let nextId = 1;
 
 export function collectMatches(
   source: string,
   flags: string,
   text: string,
-  maxMatches: number = MAX_MATCHES
-): MatchResult {
-  if (isRisky(source, flags)) {
-    return { ok: false, reason: "risky" };
+  signal?: AbortSignal
+): Promise<MatchResult> {
+  if (source === "") return Promise.resolve({ ok: true, matches: [], truncated: false });
+  if (isRisky(source, flags)) return Promise.resolve({ ok: false, reason: "risky" });
+  if (signal?.aborted) return Promise.resolve({ ok: false, reason: "aborted" });
+
+  if (typeof Worker === "undefined") {
+    return Promise.resolve(executeMatches(source, flags, text));
   }
 
-  const effective = flags.includes("g") ? flags : `${flags}g`;
+  return new Promise((resolve) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL("./regex/matcher.worker.ts", import.meta.url));
+    } catch (e) {
+      resolve({
+        ok: false,
+        reason: "invalid",
+        message: e instanceof Error ? e.message : String(e),
+      });
+      return;
+    }
 
-  let re: RegExp;
-  try {
-    re = new RegExp(source, effective);
-  } catch (e) {
+    const id = nextId++;
+    let settled = false;
+    let execTimer: ReturnType<typeof setTimeout> | null = null;
 
-    return {
-      ok: false,
-      reason: "invalid",
-      message: e instanceof Error ? e.message : String(e),
+    const finish = (result: MatchResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(startupTimer);
+      if (execTimer !== null) clearTimeout(execTimer);
+      signal?.removeEventListener("abort", onAbort);
+      worker.terminate();
+      resolve(result);
     };
-  }
 
-  const matches: RawMatch[] = [];
-  let truncated = false;
-  let m: RegExpExecArray | null;
+    const startupTimer = setTimeout(
+      () => finish({ ok: false, reason: "timeout" }),
+      MATCH_STARTUP_TIMEOUT_MS
+    );
 
-  while ((m = re.exec(text)) !== null) {
+    const onAbort = () => finish({ ok: false, reason: "aborted" });
+    signal?.addEventListener("abort", onAbort);
 
-    if (m[0].length === 0) {
-      re.lastIndex++;
-      if (re.lastIndex > text.length) break;
-      continue;
-    }
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      if (event.data.type === "ready") {
+        clearTimeout(startupTimer);
+        execTimer = setTimeout(
+          () => finish({ ok: false, reason: "timeout" }),
+          MATCH_TIMEOUT_MS
+        );
+        const request: WorkerRequest = { id, source, flags, text };
+        worker.postMessage(request);
+        return;
+      }
+      if (event.data.id !== id) return;
+      finish(event.data.result);
+    };
 
-    matches.push({
-      index: m.index,
-      text: m[0],
-      groups: m.slice(1),
-      named: m.groups ?? null,
-    });
+    worker.onerror = (event: ErrorEvent) => {
+      finish({
+        ok: false,
+        reason: "invalid",
+        message: event.message || undefined,
+      });
+    };
 
-    if (matches.length >= maxMatches) {
-      truncated = true;
-      break;
-    }
-  }
-
-  return { ok: true, matches, truncated };
+    worker.onmessageerror = () => {
+      finish({ ok: false, reason: "invalid" });
+    };
+  });
 }
 
 export function slashForm(source: string, flags: string): string {

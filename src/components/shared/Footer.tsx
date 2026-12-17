@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { LogoMark } from "@/components/shared/Logo";
 import type { DictKey } from "@/lib/i18n/dictionary";
 
@@ -17,19 +18,19 @@ const LINKS: { href: string; label?: string; key?: DictKey }[] = [
 ];
 
 export function Footer() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   return (
     <footer className="footer">
       <div className="container foot">
-        <Link href="/" aria-label="Regex Lab" className="wordmark">
+        <Link href={localePath(lang, "/")} aria-label="Regex Lab" className="wordmark">
           <LogoMark size={20} className="wordmark-mark" />
           <span className="wordmark-text">Regex Lab</span>
         </Link>
 
         <nav className="foot-links muted" aria-label={t("foot.label")}>
           {LINKS.map((link) => (
-            <Link key={link.href} href={link.href}>
+            <Link key={link.href} href={localePath(lang, link.href)}>
               {link.label ?? t(link.key!)}
             </Link>
           ))}

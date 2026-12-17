@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath, stripLocale } from "@/lib/i18n/routing";
 import { LanguageToggle } from "@/lib/i18n/shared";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AccountButton } from "@/components/account/AccountButton";
@@ -18,12 +19,13 @@ const NAV: { href: string; label: string; key?: DictKey }[] = [
 ];
 
 export function Header() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
-  const onLab = pathname === "/lab";
+  const currentPath = stripLocale(pathname);
+  const onLab = currentPath === "/lab";
 
   useEffect(() => {
     if (!open) return;
@@ -40,7 +42,7 @@ export function Header() {
     <header className="header">
       <div className="container bar">
 
-        <Link href="/" aria-label="Regex Lab" className="wordmark">
+        <Link href={localePath(lang, "/")} aria-label="Regex Lab" className="wordmark">
           <LogoMark size={20} className="wordmark-mark" />
           <span className="wordmark-text">Regex Lab</span>
         </Link>
@@ -51,11 +53,12 @@ export function Header() {
           aria-label={t("nav.label")}
         >
           {NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active =
+              currentPath === item.href || currentPath.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={localePath(lang, item.href)}
                 aria-current={active ? "page" : undefined}
 
                 onClick={() => setOpen(false)}
@@ -75,7 +78,7 @@ export function Header() {
           <div className="actions-group">
 
             {!onLab ? (
-              <Link href="/lab" className="btn btn-primary cta-header">
+              <Link href={localePath(lang, "/lab")} className="btn btn-primary cta-header">
                 {t("cta.open")}
               </Link>
             ) : null}

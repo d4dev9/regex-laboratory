@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
+import type { Lang } from "@/lib/regex/core";
 import { CopyGlyph, useCopy } from "@/lib/i18n/shared";
 import { PageChrome } from "@/components/shared/PageChrome";
 
@@ -200,7 +202,7 @@ export function CheatsheetContent() {
         <section className="cheat-cta" aria-labelledby="cs-cta">
           <h2 id="cs-cta">{t("cs.cta.h2")}</h2>
           <p className="muted">{t("cs.cta.p")}</p>
-          <Link href="/lab" className="btn btn-primary">
+          <Link href={localePath(lang, "/lab")} className="btn btn-primary">
             {t("cs.cta.btn")}
           </Link>
         </section>
@@ -225,7 +227,7 @@ function CheatRow({ row }: { row: Row }) {
         >
           <CopyGlyph />
         </button>
-        <Link href={tryHref(row)} className="btn btn-sm">
+        <Link href={tryHref(lang, row)} className="btn btn-sm">
           {t("cs.try")}
         </Link>
       </div>
@@ -233,9 +235,9 @@ function CheatRow({ row }: { row: Row }) {
   );
 }
 
-function tryHref(row: Row): string {
+function tryHref(lang: Lang, row: Row): string {
   const q = new URLSearchParams();
   q.set("p", row.p ?? row.t);
   if (row.f) q.set("f", row.f);
-  return "/lab#" + q.toString();
+  return localePath(lang, "/lab#" + q.toString());
 }

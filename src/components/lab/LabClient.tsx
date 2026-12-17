@@ -50,6 +50,7 @@ export function LabClient() {
 
   const countLabel = useCallback((): string => {
     if (error === "risky") return t("ed.risky");
+    if (error === "timeout") return t("ed.timeout");
     if (error === "invalid") return t("ed.invalid");
     return matches.length === 1 ? t("out.one") : `${matches.length}${t("out.many")}`;
   }, [error, matches.length, t]);
@@ -251,10 +252,11 @@ export function LabClient() {
                 <p className="error" id="error" role="alert">
                   {error === "risky"
                     ? t("ed.risky")
-                    : error === "invalid"
-                      ?
-                        `${t("ed.invalid")}: ${errorDetail ?? ""}`
-                      : ""}
+                    : error === "timeout"
+                      ? t("ed.timeout")
+                      : error === "invalid"
+                        ? `${t("ed.invalid")}: ${errorDetail ?? ""}`
+                        : ""}
                 </p>
 
                 <p className="label field-label flags-title" id="flags-title">

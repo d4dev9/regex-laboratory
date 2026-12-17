@@ -1,9 +1,4 @@
-import {
-  ALLOWED_FLAGS,
-  MAX_MATCHES,
-  MAX_REGEX_LENGTH,
-  MAX_SCAN_ITERATIONS,
-} from "./limits";
+import { ALLOWED_FLAGS, MAX_REGEX_LENGTH } from "./limits";
 
 export interface RedosFinding {
 
@@ -538,59 +533,4 @@ export function compileUserRegex(pattern: string, flags: string = ""): CompileRe
   }
 
   return { ok: true, value: { regex, source: pattern, flags } };
-}
-
-export interface ScannedMatch {
-  start: number;
-  end: number;
-  fullMatch: string;
-  groups: Record<string, string>;
-}
-
-export function scanMatches(
-  regex: RegExp,
-  input: string,
-  options: { maxMatches?: number; deadlineMs?: number } = {}
-): { matches: ScannedMatch[]; truncated: boolean } {
-  const maxMatches = Math.min(options.maxMatches ?? MAX_MATCHES, MAX_MATCHES);
-  const deadlineMs = options.deadlineMs ?? 200;
-
-  const needsGlobal = regex.flags.includes("g") || regex.flags.includes("y");
-  const re = needsGlobal
-    ? new RegExp(regex.source, regex.flags)
-    : new RegExp(regex.source, `${regex.flags}g`);
-
-  const started = Date.now();
-  const matches: ScannedMatch[] = [];
-  let truncated = false;
-  let guard = 0;
-
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(input)) !== null) {
-    const groups: Record<string, string> = {};
-    if (m.groups) {
-      for (const [key, value] of Object.entries(m.groups)) {
-        groups[key] = value ?? "";
-      }
-    }
-    matches.push({
-      start: m.index,
-      end: m.index + m[0].length,
-      fullMatch: m[0],
-      groups,
-    });
-
-    if (m.index === re.lastIndex) re.lastIndex++;
-
-    if (++guard > MAX_SCAN_ITERATIONS || matches.length >= maxMatches) {
-      truncated = true;
-      break;
-    }
-    if (Date.now() - started > deadlineMs) {
-      truncated = true;
-      break;
-    }
-  }
-
-  return { matches, truncated };
 }

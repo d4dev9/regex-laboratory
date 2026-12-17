@@ -3,16 +3,18 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useAuthAdapter } from "@/components/account/AuthProvider";
 import { AuthDialog } from "@/components/account/AuthDialog";
 import { takeReturnPath } from "@/lib/auth/client";
 import { PageChrome } from "@/components/shared/PageChrome";
+import type { Lang } from "@/lib/regex/core";
 
 function subscribeToNothing(): () => void {
   return () => {};
 }
 
-function readDestination(): string {
+function readDestination(lang: Lang): string {
   const explicit = new URLSearchParams(window.location.search).get("next");
 
   if (
@@ -25,17 +27,17 @@ function readDestination(): string {
     return explicit;
   }
 
-  return takeReturnPath() ?? "/lab";
+  return takeReturnPath() ?? localePath(lang, "/lab");
 }
 
 export function SignInClient() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { user, isLoaded } = useAuthAdapter();
 
   const destination = useSyncExternalStore(
     subscribeToNothing,
-    readDestination,
-    () => "/lab"
+    () => readDestination(lang),
+    () => localePath(lang, "/lab")
   );
 
   const [exchanging, setExchanging] = useState(

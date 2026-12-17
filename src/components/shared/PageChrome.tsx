@@ -12,12 +12,12 @@ export function PageChrome({
   meta,
 }: {
   children: ReactNode;
-  meta: { title: DictKey; description: DictKey };
+  meta?: { title?: DictKey; description?: DictKey };
 }) {
   const { t, setPageMeta } = useI18n();
 
   useEffect(() => {
-    setPageMeta(meta);
+    setPageMeta(meta ?? {});
   }, [meta, setPageMeta]);
 
   return (

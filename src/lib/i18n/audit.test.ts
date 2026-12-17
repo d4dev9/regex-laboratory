@@ -38,6 +38,8 @@ const ALLOWED_NON_ASCII =
 
 const ROUTES = [
   "/",
+  "/es",
+  "/en",
   "/lab",
   "/cheatsheet",
   "/docs",
@@ -45,6 +47,7 @@ const ROUTES = [
   "/privacy",
   "/signin",
   "/p/",
+  "/regex/",
   "/api/auth",
   "/api/patterns",
   "/api/public/patterns",

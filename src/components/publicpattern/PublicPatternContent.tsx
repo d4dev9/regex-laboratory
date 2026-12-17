@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useCopy } from "@/lib/i18n/shared";
 import { slashForm } from "@/lib/matcher";
 import { PageChrome } from "@/components/shared/PageChrome";
@@ -27,7 +28,7 @@ export function PublicPatternContent({
 
   author: string | null;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const copy = useCopy();
   const literal = slashForm(pattern, flags);
 
@@ -79,7 +80,7 @@ export function PublicPatternContent({
             {t("pub.copy")}
           </button>
           <Link
-            href={`/lab#s=${id}`}
+            href={localePath(lang, `/lab#s=${id}`)}
             className="btn btn-primary"
             id="p-open"
           >

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { CopyButton } from "@/lib/i18n/shared";
 import { DemoPanel } from "@/components/home/DemoPanel";
 import { FEATURED_PATTERNS, literal } from "@/lib/regex/patterns";
@@ -31,10 +32,10 @@ export function HomeContent() {
           <h1>{t("hero.h1")}</h1>
           <p className="lead muted">{t("hero.sub")}</p>
           <div className="hero-actions">
-            <Link href="/lab" className="btn btn-primary">
+            <Link href={localePath(lang, "/lab")} className="btn btn-primary">
               {t("hero.primary")}
             </Link>
-            <Link href="/cheatsheet" className="btn">
+            <Link href={localePath(lang, "/cheatsheet")} className="btn">
               {t("hero.secondary")}
             </Link>
           </div>
@@ -80,7 +81,7 @@ export function HomeContent() {
           <DemoPanel />
 
           <p className="demo-link">
-            <Link href="/lab" className="btn">
+            <Link href={localePath(lang, "/lab")} className="btn">
               {t("demo.open")}
             </Link>
           </p>
@@ -94,7 +95,7 @@ export function HomeContent() {
               <h2 id="library-title">{t("lib.h2")}</h2>
               <p className="muted lib-sub">{t("lib.sub")}</p>
             </div>
-            <Link href="/docs#biblioteca" className="btn">
+            <Link href={localePath(lang, "/docs#biblioteca")} className="btn">
               {t("lib.all")}
             </Link>
           </div>
@@ -104,7 +105,11 @@ export function HomeContent() {
               const value = literal(p.regex, p.flags);
               return (
                 <li key={p.id} className="pattern-row">
-                  <h3>{p.name[lang]}</h3>
+                  <h3>
+                    <Link href={localePath(lang, `/regex/${p.id}`)}>
+                      {p.name[lang]}
+                    </Link>
+                  </h3>
                   <code tabIndex={0}>{value}</code>
                   <CopyButton value={value} />
                 </li>
@@ -118,10 +123,10 @@ export function HomeContent() {
         <div className="container cta">
           <h2>{t("cta.h2")}</h2>
           <div className="hero-actions">
-            <Link href="/lab" className="btn btn-primary">
+            <Link href={localePath(lang, "/lab")} className="btn btn-primary">
               {t("cta.primary")}
             </Link>
-            <Link href="/docs" className="btn">
+            <Link href={localePath(lang, "/docs")} className="btn">
               {t("cta.secondary")}
             </Link>
           </div>

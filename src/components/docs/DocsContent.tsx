@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { LibraryList } from "@/components/home/PatternList";
 import { PageChrome } from "@/components/shared/PageChrome";
 import { CATEGORIES, PATTERNS, type PatternCategory } from "@/lib/regex/patterns";
@@ -135,7 +136,7 @@ export function DocsContent() {
             <section id="empezar" aria-labelledby="h-empezar">
               <h2 id="h-empezar">{t("docs.s1")}</h2>
               <p>{t("docs.p1")}</p>
-              <Link href="/lab" className="btn btn-primary">
+              <Link href={localePath(lang, "/lab")} className="btn btn-primary">
                 {t("docs.open")}
               </Link>
             </section>

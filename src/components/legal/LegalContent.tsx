@@ -3,11 +3,12 @@
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { PageChrome } from "@/components/shared/PageChrome";
 import type { DictKey } from "@/lib/i18n/dictionary";
 
 export function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
 
   const sections: { id: string; title: DictKey; paragraphs: DictKey[] }[] =
     kind === "terms"
@@ -62,9 +63,9 @@ export function LegalContent({ kind }: { kind: "terms" | "privacy" }) {
         <p className="muted" style={{ marginTop: "var(--space-12)" }}>
           {t("legal.other")}{" "}
           {kind === "terms" ? (
-            <Link href="/privacy">{t("priv.h1")}</Link>
+            <Link href={localePath(lang, "/privacy")}>{t("priv.h1")}</Link>
           ) : (
-            <Link href="/terms">{t("terms.h1")}</Link>
+            <Link href={localePath(lang, "/terms")}>{t("terms.h1")}</Link>
           )}
           .
         </p>

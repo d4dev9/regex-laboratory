@@ -11,7 +11,8 @@ import {
 
 import { explain, type ExplainedToken } from "@/lib/regex/core";
 import { useHydrated } from "@/hooks/useHydrated";
-import { collectMatches, type RawMatch } from "@/lib/matcher";
+import { useMatches } from "@/hooks/useMatches";
+import type { RawMatch } from "@/lib/matcher";
 import { readHash, type LabHash } from "@/lib/share";
 import { DEFAULT_FLAGS, type Flag, type PaletteItem } from "./LabPanels";
 import type { StoredPattern } from "@/components/account/store";
@@ -58,7 +59,7 @@ export interface LabState {
   matches: RawMatch[];
   truncated: boolean;
 
-  error: "risky" | "invalid" | null;
+  error: "risky" | "invalid" | "timeout" | null;
 
   errorDetail?: string;
 
@@ -113,7 +114,7 @@ export function useLab(initialHash?: LabHash): LabState {
     }
   }
 
-  const result = useMemo(() => collectMatches(pattern, flags, text), [pattern, flags, text]);
+  const result = useMatches(pattern, flags, text);
 
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -247,7 +248,7 @@ export function useLab(initialHash?: LabHash): LabState {
     dirty,
     matches: result.ok ? result.matches : [],
     truncated: result.ok ? result.truncated : false,
-    error: result.ok ? null : result.reason,
+    error: result.ok || result.reason === "aborted" ? null : result.reason,
     errorDetail: result.ok ? undefined : result.message,
     tokens,
     inputRef,

@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-const DISALLOWED = ["/api/", "/auth/", "/signin"];
+import { SITE_URL } from "@/lib/seo";
+
+const DISALLOWED = ["/api/", "/auth/", "/signin", "/es/signin", "/en/signin"];
 
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-
   return {
     rules: [
       {
@@ -13,6 +13,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED,
       },
     ],
-    ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

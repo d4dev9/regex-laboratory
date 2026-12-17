@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useToast } from "@/components/shared/Toast";
 import { CloseIcon } from "@/components/lab/LabPanels";
 import { startOAuth } from "@/lib/auth/client";
@@ -165,7 +166,7 @@ function Heading({
 }
 
 function AuthForm({ onDone }: { onDone: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const raise = useToast();
 
   const signIn = async (provider: OAuthProvider) => {
@@ -204,8 +205,8 @@ function AuthForm({ onDone }: { onDone: () => void }) {
       </div>
 
       <p className="hint-text au-terms">
-        {t("au.terms.pre")} <Link href="/terms">{t("foot.terms")}</Link>{" "}
-        {t("au.terms.mid")} <Link href="/privacy">{t("foot.privacy")}</Link>.
+        {t("au.terms.pre")} <Link href={localePath(lang, "/terms")}>{t("foot.terms")}</Link>{" "}
+        {t("au.terms.mid")} <Link href={localePath(lang, "/privacy")}>{t("foot.privacy")}</Link>.
       </p>
     </div>
   );

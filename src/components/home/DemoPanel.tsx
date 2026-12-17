@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 
+import { useMatches } from "@/hooks/useMatches";
 import { useI18n } from "@/lib/i18n/provider";
-import { collectMatches } from "@/lib/matcher";
 
 interface Quick {
   name: string;
@@ -80,10 +80,7 @@ export function DemoPanel() {
 
   const text = editedText ?? QUICK[quick]?.text[lang] ?? QUICK[0].text[lang];
 
-  const result = useMemo(
-    () => collectMatches(pattern, "g", text),
-    [pattern, text]
-  );
+  const result = useMatches(pattern, "g", text);
 
   const spans = useMemo(
     () =>
@@ -101,7 +98,9 @@ export function DemoPanel() {
       : !result.ok
         ? result.reason === "risky"
           ? t("demo.risky")
-          : t("demo.invalid")
+          : result.reason === "timeout"
+            ? t("demo.timeout")
+            : t("demo.invalid")
         : result.matches.length === 1
           ? t("demo.one")
           : `${result.matches.length}${t("demo.many")}`;

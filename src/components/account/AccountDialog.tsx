@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useToast } from "@/components/shared/Toast";
 import { useCopy } from "@/lib/i18n/shared";
 import { slashForm } from "@/lib/matcher";
@@ -179,7 +180,7 @@ function formatDate(iso: string, lang: "es" | "en"): string {
 }
 
 function PatternsSection() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const router = useRouter();
   const raise = useToast();
   const copy = useCopy();
@@ -250,10 +251,10 @@ function PatternsSection() {
           deleteLabel={t("ml.delete")}
           confirmLabel={t("ml.confirm")}
           linkLabel={t("ml.link")}
-          onLoad={() => router.push(`/lab#s=${item.id}`)}
+          onLoad={() => router.push(localePath(lang, `/lab#s=${item.id}`))}
           onCopyLink={() =>
             void copy(
-              `${window.location.origin}/p/${item.id}`,
+              `${window.location.origin}${localePath(lang, `/p/${item.id}`)}`,
               t("ml.copied")
             )
           }

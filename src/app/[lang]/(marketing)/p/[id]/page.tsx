@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { PublicPatternContent } from "@/components/publicpattern/PublicPatternContent";
 import { slashForm } from "@/lib/matcher";
+import { isLocale } from "@/lib/i18n/routing";
+import { pageAlternates } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ lang: string; id: string }>;
 }
 
 async function findPublic(id: string) {
@@ -28,24 +30,30 @@ async function findPublic(id: string) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { lang, id } = await params;
+  if (!isLocale(lang)) return {};
   const pattern = await findPublic(id);
 
   if (!pattern || !pattern.isPublic) {
-    return { title: "Patrón no encontrado", robots: { index: false, follow: false } };
+    return {
+      title: lang === "es" ? "Patrón no encontrado" : "Pattern not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   const description = `${slashForm(pattern.regex, pattern.flags)} — ${pattern.name}`;
   return {
     title: pattern.name,
     description,
+    alternates: pageAlternates(lang, `/p/${id}`),
     openGraph: { title: pattern.name, description },
     twitter: { card: "summary_large_image", title: pattern.name, description },
   };
 }
 
 export default async function PublicPatternPage({ params }: Props) {
-  const { id } = await params;
+  const { lang, id } = await params;
+  if (!isLocale(lang)) notFound();
   const pattern = await findPublic(id);
 
   if (!pattern || !pattern.isPublic) {

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { useI18n } from "@/lib/i18n/provider";
+import { localePath } from "@/lib/i18n/routing";
 import { useCopy } from "@/lib/i18n/shared";
 import { slashForm } from "@/lib/matcher";
 import { Transition } from "@/components/shared/Portal";
@@ -20,7 +21,7 @@ export function LibraryDialog({
 
   onLoad?: (pattern: StoredPattern) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const router = useRouter();
   const [items, setItems] = useState<StoredPattern[] | null>(null);
   const [error, setError] = useState("");
@@ -97,11 +98,11 @@ export function LibraryDialog({
                   onLoad={() => {
                     onOpenChange(false);
                     if (onLoad) onLoad(item);
-                    else router.push(`/lab#s=${item.id}`);
+                    else router.push(localePath(lang, `/lab#s=${item.id}`));
                   }}
                   onCopyLink={() =>
                     void copy(
-                      `${window.location.origin}/p/${item.id}`,
+                      `${window.location.origin}${localePath(lang, `/p/${item.id}`)}`,
                       t("ml.copied")
                     )
                   }
